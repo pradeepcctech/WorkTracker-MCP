@@ -1,5 +1,4 @@
-# CCTech WorkPulse MCP
-### Productivity MCP Server for CCTech – Computational Cloud Technologies, Pune
+### Productivity MCP Server 
 
 ---
 
