@@ -36,7 +36,7 @@ function getGithubClient() {
 
     // Initialize Circuit Breaker
     const options = {
-      timeout: 10000, // 10 seconds
+      timeout: 20000, // 20 seconds
       errorThresholdPercentage: 80,
       resetTimeout: 5000, // 5 seconds
     };
@@ -47,10 +47,30 @@ function getGithubClient() {
     breaker.on('open', () => logger.warn('[CIRCUIT] GitHub circuit opened!'));
     breaker.on('halfOpen', () => logger.info('[CIRCUIT] GitHub circuit half-open, testing...'));
     breaker.on('close', () => logger.info('[CIRCUIT] GitHub circuit closed.'));
+    
+    // Log the original error that caused the failure
+    breaker.on('failure', (error) => {
+      logger.error('[CIRCUIT] GitHub request failed:', {
+        message: error.message,
+        stack: error.stack,
+        code: error.code,
+        status: error.status
+      });
+    });
 
     logger.info('[INIT] GitHub client and circuit breaker initialized');
   }
   return githubClient;
+}
+
+/**
+ * Resets the GitHub circuit breaker state.
+ */
+function resetBreaker() {
+  if (breaker) {
+    breaker.close();
+    logger.info('[CIRCUIT] GitHub circuit breaker manually reset');
+  }
 }
 
 /**
@@ -59,6 +79,7 @@ function getGithubClient() {
 async function execute(fn) {
   const client = getGithubClient();
   if (breaker.opened) {
+    logger.warn('[CIRCUIT] GitHub circuit is OPEN. Blocking request.');
     throw new CircuitBreakerError('github');
   }
   return await breaker.fire(() => limiter.schedule(fn));
@@ -73,4 +94,4 @@ async function testConnection() {
   }, { maxRetries: 2 });
 }
 
-module.exports = { getGithubClient, testConnection, limiter, execute };
+module.exports = { getGithubClient, testConnection, limiter, execute, resetBreaker };

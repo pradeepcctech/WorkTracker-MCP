@@ -30,9 +30,9 @@ function getTrelloClient() {
 
     // Initialize Circuit Breaker
     const options = {
-      timeout: 10000,
+      timeout: 20000, // 20 seconds
       errorThresholdPercentage: 80,
-      resetTimeout: 5000,
+      resetTimeout: 5000, // 5 seconds
     };
 
     breaker = new CircuitBreaker(async (fn) => await fn(), options);
@@ -40,10 +40,31 @@ function getTrelloClient() {
     breaker.on('open', () => logger.warn('[CIRCUIT] Trello circuit opened!'));
     breaker.on('halfOpen', () => logger.info('[CIRCUIT] Trello circuit half-open, testing...'));
     breaker.on('close', () => logger.info('[CIRCUIT] Trello circuit closed.'));
+    
+    // Log the original error that caused the failure
+    breaker.on('failure', (error) => {
+      logger.error('[CIRCUIT] Trello request failed:', {
+        message: error.message,
+        stack: error.stack,
+        code: error.code,
+        status: error.response?.status,
+        data: error.response?.data
+      });
+    });
 
     logger.info('[INIT] Trello client and circuit breaker initialized');
   }
   return trelloClient;
+}
+
+/**
+ * Resets the Trello circuit breaker state.
+ */
+function resetBreaker() {
+  if (breaker) {
+    breaker.close();
+    logger.info('[CIRCUIT] Trello circuit breaker manually reset');
+  }
 }
 
 /**
@@ -52,6 +73,7 @@ function getTrelloClient() {
 async function execute(fn) {
   getTrelloClient(); // Ensure initialized
   if (breaker.opened) {
+    logger.warn('[CIRCUIT] Trello circuit is OPEN. Blocking request.');
     throw new CircuitBreakerError('trello');
   }
   return await breaker.fire(() => limiter.schedule(fn));
@@ -66,4 +88,4 @@ async function testConnection() {
   }, { maxRetries: 2 });
 }
 
-module.exports = { getTrelloClient, testConnection, limiter, execute };
+module.exports = { getTrelloClient, testConnection, limiter, execute, resetBreaker };

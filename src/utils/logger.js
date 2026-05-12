@@ -22,6 +22,7 @@ const logger = pino({
     options: {
       colorize: true,
       singleLine: false,
+      destination: 2, // Explicitly send pretty logs to stderr
     },
   },
 }, pino.destination(2)); // Redirect all logs to stderr (fd 2)

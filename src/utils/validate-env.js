@@ -9,7 +9,7 @@ const envSchema = Joi.object({
   LOG_LEVEL: Joi.string().valid('debug', 'info', 'warn', 'error').default('info'),
   NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
   MAX_RETRIES: Joi.number().integer().min(1).max(10).default(3),
-  TIMEOUT_MS: Joi.number().integer().min(1000).max(30000).default(10000),
+  TIMEOUT_MS: Joi.number().integer().min(1000).max(30000).default(20000),
 }).unknown(true);
 
 function validateEnv() {

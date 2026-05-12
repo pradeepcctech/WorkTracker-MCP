@@ -1,14 +1,10 @@
-// --- STDOUT GUARD ---
-// Redirect all initial stdout writes to stderr to prevent protocol contamination
-const originalStdoutWrite = process.stdout.write;
-process.stdout.write = (...args) => process.stderr.write(...args);
-// --------------------
-
 const { Server } = require("@modelcontextprotocol/sdk/server/index.js");
 const { StdioServerTransport } = require("@modelcontextprotocol/sdk/server/stdio.js");
 const { CallToolRequestSchema, ListToolsRequestSchema } = require("@modelcontextprotocol/sdk/types.js");
 const { getGithubPRs, createIssue, createPullRequest } = require("./adapters/github-adapter");
 const { getBoardStatus, createCard } = require("./adapters/trello-adapter");
+const { resetBreaker: resetGithubBreaker } = require("./clients/github-client");
+const { resetBreaker: resetTrelloBreaker } = require("./clients/trello-client");
 const logger = require("./utils/logger");
 
 const server = new Server(
@@ -92,6 +88,14 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ["listId", "name"],
         },
       },
+      {
+        name: "resetBreakers",
+        description: "Manually reset the circuit breakers for GitHub and Trello if they are stuck in an 'open' state.",
+        inputSchema: {
+          type: "object",
+          properties: {},
+        },
+      },
     ],
   };
 });
@@ -121,6 +125,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const card = await createCard(args.listId, args.name, args.desc);
         return { content: [{ type: "text", text: JSON.stringify(card, null, 2) }] };
 
+      case "resetBreakers":
+        resetGithubBreaker();
+        resetTrelloBreaker();
+        return { content: [{ type: "text", text: "Circuit breakers for GitHub and Trello have been manually reset." }] };
+
       default:
         throw new Error(`Tool not found: ${name}`);
     }
@@ -135,12 +144,17 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
 async function run() {
   const transport = new StdioServerTransport();
-  
-  // Restore original stdout ONLY for the MCP transport
-  process.stdout.write = originalStdoutWrite;
-  
   await server.connect(transport);
   logger.info("MCP Server running on stdio");
 }
 
-module.exports = { run, originalStdoutWrite };
+module.exports = { run };
+
+// Run the server if called directly
+if (require.main === module) {
+  run().catch(error => {
+    console.error("Fatal error during MCP server execution:");
+    console.error(error);
+    process.exit(1);
+  });
+}
