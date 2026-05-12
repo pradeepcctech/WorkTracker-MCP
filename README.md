@@ -4,7 +4,7 @@
 
 ## What is this?
 
-WorkPulse is a Model Context Protocol (MCP) server that gives every CCTech employee 
+WorkPulse is a Model Context Protocol (MCP) server that gives every employee 
 an AI assistant with instant access to GitHub PR status and Trello board tracking — 
 eliminating the biggest daily time-waster: manually tracking what's 
 happening, what's blocked, and what needs attention.
