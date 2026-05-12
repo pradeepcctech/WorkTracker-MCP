@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "cctech-workpulse": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\dell\\Downloads\\cctech-workpulse-mcp (1)\\cctech-workpulse-mcp\\src\\mcp-server.js"
+      ],
+      "env": {
+        "GITHUB_PAT": "your_github_pat",
+        "TRELLO_API_KEY": "your_trello_api_key",
+        "TRELLO_API_TOKEN": "your_trello_api_token",
+        "DOTENV_QUIET": "true",
+        "DOTENVX_QUIET": "1",
+        "DOTENV_NO_LOGO": "1"
+      }
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SETUP INSTRUCTIONS — 3 steps, takes < 5 minutes
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// STEP 1 — Replace the path above:
+//   Windows:  "args": ["C:\\Users\\YourName\\Desktop\\cctech-workpulse-mcp\\src\\mcp-server.js"]
+//   Mac/Linux: "args": ["/Users/YourName/Desktop/cctech-workpulse-mcp/src/mcp-server.js"]
+//
+// STEP 2 — Paste this into Claude Desktop config:
+//   Windows:  %APPDATA%\Claude\claude_desktop_config.json
+//   Mac:      ~/Library/Application Support/Claude/claude_desktop_config.json
+//   Linux:    ~/.config/Claude/claude_desktop_config.json
+//
+//   If the file already exists, merge the "mcpServers" block into it.
+//   If it doesn't exist, create it and paste the JSON above (without these comments).
+//
+// STEP 3 — Restart Claude Desktop completely (quit and reopen).
+//   You should see "cctech-workpulse" listed in the tools panel (hammer icon).
+//
+// REQUIREMENTS:
+//   • Node.js 18+ installed (run: node --version to check)
+//
+// ─────────────────────────────────────────────────────────────────────────────

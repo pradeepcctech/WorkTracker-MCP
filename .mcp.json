@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "cctech-workpulse": {
+      "command": "node",
+      "args": [
+        "src/mcp-server.js"
+      ],
+      "env": {
+        "GITHUB_PAT": "your_github_pat",
+        "TRELLO_API_KEY": "your_trello_api_key",
+        "TRELLO_API_TOKEN": "your_trello_api_token"
+      }
+    }
+  }
+}
