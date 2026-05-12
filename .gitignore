@@ -21,3 +21,8 @@ pino-pretty.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# MCP / Local Config
+claude_desktop_config.json
+.mcp.json
+find_char.js
